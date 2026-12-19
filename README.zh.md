@@ -101,15 +101,15 @@ dsh plugin --profile desktop add github:duzuochaba/dsh-ai-usage
 - 失败请求、跨机用量、正在进行的这一轮可能缺数。
 - 项目名取 `cwd` 末三段，极少数同名路径可能显示成同一行（数据仍按完整路径分组）。
 - 只覆盖本机 `~/.dsh/sessions`。
-- **来源靠登记，不靠猜**：约定见 [`docs/来源登记约定.md`](docs/来源登记约定.md)——插件在自己的数据根写一份 `用度来源.json`，本插件按目录发现（默认扫 `~/.dsh`）。
+- **来源靠登记，不靠猜**：约定见 [`docs/SOURCES.zh.md`](docs/SOURCES.zh.md)——插件在自己的数据根写一份 `用度来源.json`，本插件按目录发现（默认扫 `~/.dsh`）。
 - 没登记的插件会话落进「未登记的插件会话」：这是提示不是错误。
 - 一次会话只归一个来源（会话粒度，日志切不出更细的）。
 - **节假日表要人补**：`价格表.json` 的 `peak.holidays` 只到填表那天为止；过期后报告会提示（之后的法定节假日按工作日计价，成本可能偏高）。
 
 ## 文档
 
-- 设计、计价口径、评价算法、只读接口、维护点：[`docs/DESIGN.md`](docs/DESIGN.md)
-- 来源登记约定：[`docs/来源登记约定.md`](docs/来源登记约定.md)
+- 设计、计价口径、评价算法、只读接口、维护点：[`docs/DESIGN.zh.md`](docs/DESIGN.zh.md)
+- 来源登记约定：[`docs/SOURCES.zh.md`](docs/SOURCES.zh.md)
 
 ## License
 

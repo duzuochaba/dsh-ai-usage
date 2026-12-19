@@ -95,15 +95,15 @@ After changing code: toggle the plugin off/on once in Plugin Manager (Host reloa
 - Failed requests, usage on other machines and the in-flight turn may be missing.
 - Project names show the last three `cwd` segments; extremely rare same-name paths can look like one row (data still groups by full path).
 - Covers only local `~/.dsh/sessions`.
-- **Sources are declared, not guessed**: see [`docs/来源登记约定.md`](docs/来源登记约定.md) — a plugin writes `用度来源.json` in its own data root and this plugin discovers it.
+- **Sources are declared, not guessed**: see [`docs/SOURCES.md`](docs/SOURCES.md) — a plugin writes `用度来源.json` in its own data root and this plugin discovers it.
 - Unregistered plugin sessions land in "unregistered plugin sessions" — a hint, not an error.
 - One session belongs to one source (session granularity).
 - **Holidays are hand-maintained**: `peak.holidays` only covers dates you entered; the report warns when the table looks stale.
 
 ## Docs
 
-- Design, pricing, evaluation, read-only APIs, maintenance: [`docs/DESIGN.md`](docs/DESIGN.md) (Chinese)
-- Source declaration convention: [`docs/来源登记约定.md`](docs/来源登记约定.md) (Chinese)
+- Design, pricing, evaluation, read-only APIs, maintenance: [`docs/DESIGN.md`](docs/DESIGN.md)
+- Source declaration convention: [`docs/SOURCES.md`](docs/SOURCES.md)
 
 ## License
 

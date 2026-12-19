@@ -3,7 +3,7 @@
  *
  * 任何会替用户开 Agent 会话的插件都可以把这段抄进自己的代码里：
  * 会话一建立就 `registerUsageSession(...)`，用度分析下次读报告就会把它单独成块。
- * 约定全文见 `docs/来源登记约定.md`；本文件不上架、不被别的插件 import。
+ * 约定全文见 `docs/SOURCES.zh.md`；本文件不上架、不被别的插件 import。
  *
  * 用法：
  *   import { registerUsageSession } from './用度登记.mjs'

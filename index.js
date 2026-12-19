@@ -27,7 +27,7 @@ const DEFAULTS = {
   priceFile: join(HERE, '价格表.json'),
   // 派生数据不落正本根：台账可随时删除重建，放用户缓存目录（~/.dsh/cache）。
   cacheFile: '~/.dsh/cache/dsh-ai-usage/台账.json',
-  // 来源登记：在这些目录的下一层找 `用度来源.json`（各插件自己写，见 docs/来源登记约定.md）。
+  // 来源登记：在这些目录的下一层找 `用度来源.json`（各插件自己写，见 docs/SOURCES.zh.md）。
   // 加新插件不用改本插件代码；也可以把具体文件写进 sourceFiles。
   sourceDirs: ['~/.dsh'],
   sourceFiles: [],
@@ -1212,7 +1212,7 @@ function renderReport(result, context) {
     if (unreg.rows.length > 8) lines.push('', `…另有 ${unreg.rows.length - 8} 个会话。`)
     lines.push('')
     lines.push(
-      `这些会话没有来源登记（可能是新插件、或某个插件漏记了一条）。让它在自己的数据根写一份 \`${SOURCE_FILE_NAME}\`，下次报告就会单列成一块；格式见 \`docs/来源登记约定.md\`。`,
+      `这些会话没有来源登记（可能是新插件、或某个插件漏记了一条）。让它在自己的数据根写一份 \`${SOURCE_FILE_NAME}\`，下次报告就会单列成一块；格式见 \`docs/SOURCES.zh.md\`。`,
     )
     lines.push('')
   }
@@ -1780,7 +1780,7 @@ function toolDefinition(settings) {
   return {
     name: 'ai_usage_report',
     description:
-      '统计 AI 用度与成本：从本机会话日志读 provider 上报的每一次 token 用量，按项目 / 会话 / 模型 / 日期 / 来源 / 对话对象汇总，并按价格表（默认 DeepSeek 官方峰谷挂牌价）折算成钱，同时给出省钱建议。每个「来源」（任何自己开会话的插件）单独列一节，按它自己登记的明细拆（例如跟哪个对象聊、哪一次任务），登记见 docs/来源登记约定.md；本区间没消耗的来源会写「最近一次」，不会静默消失；没有被任何来源登记的插件会话单列为「未登记的插件会话」。用户问「10 月花了多少」用 month=2026-10；问任意区间用 from/to；本月用 period=month。group_by=owner 按来源+明细拆，source 按来源拆。scope=current 看当前对话。首次扫描历史日志要几秒，之后按文件增量。',
+      '统计 AI 用度与成本：从本机会话日志读 provider 上报的每一次 token 用量，按项目 / 会话 / 模型 / 日期 / 来源 / 对话对象汇总，并按价格表（默认 DeepSeek 官方峰谷挂牌价）折算成钱，同时给出省钱建议。每个「来源」（任何自己开会话的插件）单独列一节，按它自己登记的明细拆（例如跟哪个对象聊、哪一次任务），登记见 docs/SOURCES.zh.md；本区间没消耗的来源会写「最近一次」，不会静默消失；没有被任何来源登记的插件会话单列为「未登记的插件会话」。用户问「10 月花了多少」用 month=2026-10；问任意区间用 from/to；本月用 period=month。group_by=owner 按来源+明细拆，source 按来源拆。scope=current 看当前对话。首次扫描历史日志要几秒，之后按文件增量。',
     parameters: {
       type: 'object',
       properties: {
