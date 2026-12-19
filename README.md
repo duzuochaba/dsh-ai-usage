@@ -1,111 +1,109 @@
-# 用度分析 · dsh-ai-usage
+# Usage analysis · dsh-ai-usage
 
-中文 | [English](README.en.md)
+English | [中文](README.zh.md)
 
-> DeepSeek Harness（DSH）插件 · 版本 0.1.0（公开首发） · Host + Client 双半
+> DeepSeek Harness (DSH) plugin · Host + Client · version 0.1.0
 
-把每一次模型调用花了多少 token、折成多少钱，按**会话 / 项目 / 模型 / 日期 / 峰谷**算清楚；先给一段**效率评价**，再给**怎么用更省**的具体动作。
+Turn the token usage that providers report in **local session logs** into money, split by session / project / model / date / peak-off-peak hours. You get an **efficiency score** and concrete suggestions for spending less. Nothing is re-estimated: the price table is a JSON you can edit. The panel lives in the right sidebar and takes no model context.
 
-数据来自本机会话日志里 provider 上报的用量，不重新估算；价格表是一张可以自己改的 JSON；界面在右侧栏，不占模型上下文。
+**What it saves you:** breaks every token bill down by session, project and peak/off-peak hours and points at the first thing to fix — less wasted spend and no digging through logs.
 
-**它能帮你省什么：** 把每一笔 token 账单拆到会话 / 项目 / 时段，指出最该先改的那一处——少花冤枉钱，也少花时间翻日志。
+![Usage analysis panel with fictional demo data: totals, efficiency score, suggestions, daily cost and project breakdown.](docs/screenshot.jpg)
+
+> Screenshot: real DSH UI with fictional demo data; no real account or project is shown.
 
 
-## 它回答什么
+## What it answers
 
-| 问题 | 在哪看 |
+| Question | Where to look |
 |---|---|
-| 这次对话花了多少？ | 工具 `scope=current`；面板切「今天」 |
-| 哪个项目最贵？ | 按 `cwd` 分组；面板项目排行 |
-| 10 月花了多少？ | 工具 `month=2026-10`；面板「按月」 |
-| 钱花在生成还是重读？ | 每 1k 输出成本拆成「生成 + 重读」 |
-| 我这样用算好还是不好？ | 0–100 效率评价 + 一句结论 |
-| 怎么用更省？ | 最多 6 条行动建议，多数带金额 |
-| 现在该多跑还是少跑？ | 顶部时段条：高峰 / 空闲、下次切换、还剩多久 |
-| 某个外部来源花了多少？ | 工具 `group_by=owner`；面板来源卡（按登记明细拆） |
-| 还有哪些插件在烧 token？ | 面板「未登记的插件会话」；报告同名一节 |
-| 某来源今天怎么没数？ | 不会静默消失：报告写「最近一次」，面板显示灰卡 |
+| How much did this conversation cost? | Tool with `scope=current`; panel "Today" |
+| Which project is the most expensive? | Group by `cwd`; project ranking in the panel |
+| How much did October cost? | Tool with `month=2026-10`; panel "By month" |
+| How much goes to generation vs re-reading context? | Per-1k-output cost split into generation + re-read |
+| Is my usage efficient? | 0–100 efficiency score + one-line verdict |
+| How can I spend less? | Up to 6 actionable suggestions, usually with amounts |
+| Run more now or later? | Peak/off-peak bar: current state, next switch, time left |
+| How much did an external source spend? | Tool with `group_by=owner`; source cards (split by the source's own labels) |
+| Which other plugins burn tokens? | "Unregistered plugin sessions" card; same section in the report |
+| Why is a source missing today? | It never silently disappears: the report lists "last seen", the panel shows a zero card |
 
-## 它不是什么
+## What it is not
 
-- **不是内容质量评分**：日志只有 token、时间、会话，读不出「回答好不好」。评价的是**用量结构**。
-- **不是账单对账**：默认按官方挂牌价折算，是「等值成本」；实际扣费以账单为准。
-- **不拦截请求、不改会话**：只读落盘日志；插件坏了最多是少一份报告。
-- **不存对话正文**：台账只存时间、模型、provider、四种 token 数、cwd 和标题。
+- **Not a content-quality score.** Logs only contain tokens, time and sessions; the score measures usage structure.
+- **Not a bill reconciliation.** Defaults to official list prices ("equivalent cost"); your actual bill is authoritative.
+- **Does not intercept requests or modify sessions.** It only reads logs already on disk.
+- **Does not store conversation bodies.** The ledger keeps time, model, provider, four token counts, cwd and title.
 
-## 怎么用
+## Usage
 
-### 对话里：工具 `ai_usage_report`
+### In chat: the `ai_usage_report` tool
 
-- 「这 30 天 AI 花了多少钱，哪个项目最贵」
-- 「10 月花了多少」→ `month=2026-10`
-- 「这次对话花了多少」→ `scope=current`
-- 「按天看成本，高峰占多少」
-- 「如果全部挪到空闲时段能省多少」
+Ask e.g. "How much did AI cost over the last 30 days, and which project is the most expensive?", "How much did October cost?" (`month=2026-10`), "How much did this conversation cost?" (`scope=current`), "Can I save by moving everything to off-peak hours?".
 
-| 参数 | 取值 | 说明 |
+| Parameter | Values | Meaning |
 |---|---|---|
-| `period` | `today` / `7d` / `30d` / `month` / `all` | 默认 `30d` |
-| `month` | `YYYY-MM` | 按自然月，优先于 `period` |
-| `from` / `to` | `YYYY-MM-DD` | 自定义区间，两个同时给才生效 |
-| `scope` | `all` / `current` | `current` 只看当前这次对话 |
-| `group_by` | `project` / `session` / `model` / `day` / `owner` / `source` | 默认 `project`；`owner`=按来源的明细，`source`=按来源 |
-| `top` | 1–50 | 分组表行数，默认 15 |
-| `session_id` | 任意 id 片段 | 只看某个会话 |
+| `period` | `today` / `7d` / `30d` / `month` / `all` | default `30d` |
+| `month` | `YYYY-MM` | natural month, takes precedence over `period` |
+| `from` / `to` | `YYYY-MM-DD` | custom range, both required to take effect |
+| `scope` | `all` / `current` | `current` = this conversation only |
+| `group_by` | `project` / `session` / `model` / `day` / `owner` / `source` | default `project`; `owner` = source details, `source` = source |
+| `top` | 1–50 | number of grouped rows, default 15 |
+| `session_id` | any id fragment | restrict to one session |
 
-工具与面板共用同一份 `buildReport`：同样的评价、建议、口径。
+The tool and the panel share one `buildReport`: same evaluation, same suggestions, same accounting.
 
-### 面板
+### Panel
 
-**入口**：会话标题右侧的柱状图按钮；或右侧栏「＋」→「用度分析」。
+**Entry**: the bar-chart button right of the session title; or right sidebar "+" → "用度分析".
 
-自上而下：**时段条** → **合计卡**（成本、缓存命中率、调用 / token / 均摊）→ **评价卡**（0–100 分、四个维度、每 1k 输出成本）→ **怎么用更省** → **峰谷拆分条** → **成本曲线**（多天按日，「今天」按小时）→ **来源卡** → **未登记的插件会话** → **项目排行**。
+From top to bottom: peak/off-peak bar → totals card (cost, cache hit rate, calls / tokens / average) → evaluation card (0–100, four dimensions, per-1k-output cost) → how to spend less → peak split bar → cost curve (by day; by hour for "today") → source cards → unregistered plugin sessions → project ranking.
 
-时间区间：今天 / 7 天 / 30 天 / 本月 / 全部；「按月」下拉；「自定义」起止日期。
+Ranges: Today / 7 days / 30 days / This month / All; month dropdown; custom start/end dates.
 
 
-## 安装
+## Install
 
 ```sh
 dsh plugin --profile desktop add github:duzuochaba/dsh-ai-usage
 ```
 
-要求：DSH `^0.3.0-rc.4`；**Node ≥ 22.15**（读 `.jsonl.zstd` 用 `node:zlib` 的 `zstdDecompressSync`）；无 npm 依赖。
+Requires DSH `^0.3.0-rc.4`, **Node ≥ 22.15** (uses `node:zlib` `zstdDecompressSync` for `.jsonl.zstd`), no npm dependencies.
 
-改代码后：在插件管理里关一次再开一次（Host 侧加载新代码）；改了 `client.js` 再刷新一次页面。只改 `价格表.json` 不用重启。
+After changing code: toggle the plugin off/on once in Plugin Manager (Host reloads); refresh the page for `client.js` changes. Editing `价格表.json` needs no restart.
 
-## 配置（`cordis.patch.yml`）
+## Configuration (`cordis.patch.yml`)
 
-- `sessionsRoot`：会话日志根，默认 `~/.dsh/sessions`
-- `timeZone`：默认 `Asia/Shanghai`；价格表的 `timeZone` 优先
-- `priceFile`：价格表，默认插件目录下的 `价格表.json`。改 `models` 的单价和 `peak` 的峰谷时段 / 节假日，保存后下次调用生效
-- `cacheFile`：台账 `~/.dsh/cache/dsh-ai-usage/台账.json`，删掉会自动全量重建
-- `sourceDirs`：来源登记扫描目录（默认 `~/.dsh` 的下一层找 `用度来源.json`；你的插件数据在别处就加进来）
-- `sourceFiles`：直接指定来源登记文件
+- `sessionsRoot`: session log root, default `~/.dsh/sessions`
+- `timeZone`: default `Asia/Shanghai`; the price table's `timeZone` wins
+- `priceFile`: price table, default `价格表.json` in the plugin directory (edit `models` rates and `peak` windows / holidays; effective on the next call)
+- `cacheFile`: ledger at `~/.dsh/cache/dsh-ai-usage/台账.json`; delete to rebuild
+- `sourceDirs`: scan these directories' children for source declarations (`用度来源.json`); default `~/.dsh` (add your plugin data dirs if elsewhere)
+- `sourceFiles`: explicit source declaration files
 
-## 代价与隐私
+## Cost and privacy
 
-- **常驻成本**：一个工具 schema（约 1k 字符 / 次请求）；**零系统提示注入**；界面不占 token。
-- **速度**：首次全量扫描 `~/.dsh/sessions` 约 8 秒，之后按 `size` / `mtime` 增量，热读约 0.3 秒（随日志量变）。
-- **失败隔离**：价格表读不到 → 只出 token；日志读坏 → 跳过该会话；台账写不进 → 只影响下次扫描耗时。不影响会话本身。
-- **隐私**：只读本机日志；`/ai-usage/report` 挂在 DSH web 服务上（沿用 DSH 的访问控制），只返回汇总数字、项目路径、会话标题与来源明细，不含对话正文。
+- **Always-on cost**: one tool schema (~1k characters per request); **zero system-prompt injection**; UI takes no tokens.
+- **Speed**: first full scan of `~/.dsh/sessions` takes seconds; afterwards incremental by `(size, mtime)`; warm reads are fast (depends on log size).
+- **Failure isolation**: unreadable price table → tokens only; bad log → that session is skipped; unwritable ledger → only slows the next scan. Sessions are never affected.
+- **Privacy**: reads local logs only; `/ai-usage/report` is registered on DSH's web server (DSH access control applies) and return aggregates, project paths, session titles and source labels — no conversation bodies.
 
-## 已知限制
+## Known limitations
 
-- 评价是启发式阈值，不能替代人判断。
-- 挂牌价 ≠ 账单实付；账号套餐、折扣、赠送额度不在表里，需要自己改价。
-- 失败请求、跨机用量、正在进行的这一轮可能缺数。
-- 项目名取 `cwd` 末三段，极少数同名路径可能显示成同一行（数据仍按完整路径分组）。
-- 只覆盖本机 `~/.dsh/sessions`。
-- **来源靠登记，不靠猜**：约定见 [`docs/来源登记约定.md`](docs/来源登记约定.md)——插件在自己的数据根写一份 `用度来源.json`，本插件按目录发现（默认扫 `~/.dsh`）。
-- 没登记的插件会话落进「未登记的插件会话」：这是提示不是错误。
-- 一次会话只归一个来源（会话粒度，日志切不出更细的）。
-- **节假日表要人补**：`价格表.json` 的 `peak.holidays` 只到填表那天为止；过期后报告会提示（之后的法定节假日按工作日计价，成本可能偏高）。
+- The evaluation is heuristic, not a substitute for human judgment.
+- List price ≠ actual bill; plans, discounts and credits are not included — edit the table.
+- Failed requests, usage on other machines and the in-flight turn may be missing.
+- Project names show the last three `cwd` segments; extremely rare same-name paths can look like one row (data still groups by full path).
+- Covers only local `~/.dsh/sessions`.
+- **Sources are declared, not guessed**: see [`docs/来源登记约定.md`](docs/来源登记约定.md) — a plugin writes `用度来源.json` in its own data root and this plugin discovers it.
+- Unregistered plugin sessions land in "unregistered plugin sessions" — a hint, not an error.
+- One session belongs to one source (session granularity).
+- **Holidays are hand-maintained**: `peak.holidays` only covers dates you entered; the report warns when the table looks stale.
 
-## 文档
+## Docs
 
-- 设计、计价口径、评价算法、只读接口、维护点：[`docs/DESIGN.md`](docs/DESIGN.md)
-- 来源登记约定：[`docs/来源登记约定.md`](docs/来源登记约定.md)
+- Design, pricing, evaluation, read-only APIs, maintenance: [`docs/DESIGN.md`](docs/DESIGN.md) (Chinese)
+- Source declaration convention: [`docs/来源登记约定.md`](docs/来源登记约定.md) (Chinese)
 
 ## License
 
