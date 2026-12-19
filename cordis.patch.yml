@@ -1,0 +1,11 @@
+# AI 用量与成本（Host 侧）。默认路径即本机布局；换 profile 或换机器时改这一段。
+- insert:
+    - id: ai-usage
+      name: 'dsh-ai-usage'
+      config:
+        sessionsRoot: ~/.dsh/sessions
+        timeZone: Asia/Shanghai
+        # 来源登记：扫这些目录的下一层找 `用度来源.json`（写法见 docs/来源登记约定.md）。
+        # 插件数据根在别处时，加进 sourceDirs，或直接把文件写进 sourceFiles。
+        sourceDirs: ['~/.dsh']
+        # sourceFiles: ['~/别的地方/用度来源.json']

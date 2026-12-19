@@ -1,0 +1,6 @@
+{
+  "meta": {
+    "title": "Usage analysis",
+    "description": "Counts the tokens of every model call, groups them by session, project, model, and day, prices them with DeepSeek official peak/off-peak rates, and adds an efficiency verdict plus concrete ways to spend less. A button beside the session title opens the panel in the right sidebar. Figures come from provider-reported usage in local session logs."
+  }
+}
